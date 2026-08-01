@@ -22,7 +22,7 @@ jobs:
     permissions:
       contents: read  # for dorny/paths-filter to fetch a list of changed files
       pull-requests: read  # for dorny/paths-filter to read pull requests
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
     outputs:
       targets: ${{ steps.filter.outputs.changes }}
     steps:
@@ -43,12 +43,14 @@ jobs:
       matrix:
         # Read back changed targets to create build matrix
         target: ${{ fromJSON(needs.changed.outputs.targets) }}
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
 
       - name: Show system information
         run: contrib/actions/show-system-info.sh
+
+      - run: ls --version | grep -q uutils && sudo apt-get update && sudo apt-get remove -y --allow-remove-essential coreutils-from-uutils
 
       - name: Remove non-required software
         run: contrib/actions/free-runner-space.sh
